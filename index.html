@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>supercar_fx.py - Visual Studio Code</title>
+  <style>
+    :root {
+      --bg-title: #181818;
+      --bg-activity: #181818;
+      --bg-editor: #1f1f1f;
+      --bg-tab-active: #1f1f1f;
+      --bg-tab-inactive: #181818;
+      --bg-terminal: #181818;
+      --border: #2b2b2b;
+      --text: #cccccc;
+      --muted: #858585;
+      --accent: #0078d4;
+      --blue: #569cd6;
+      --yellow: #dcdcaa;
+      --orange: #ce9178;
+      --purple: #c586c0;
+      --num: #b5cea8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      height: 100vh;
+      background: #0d0d0d;
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .titlebar {
+      height: 35px;
+      background: var(--bg-title);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 13px;
+      gap: 14px;
+      user-select: none;
+    }
+
+    .menu-items {
+      display: flex;
+      gap: 12px;
+      opacity: 0.85;
+    }
+
+    .title-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-run {
+      background: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-run:hover {
+      background: #2ea043;
+    }
+
+    .btn-file,
+    select.fx-select {
+      background: #2b2b2b;
+      color: var(--text);
+      border: 1px solid #3c3c3c;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-file:hover {
+      background: #383838;
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .workbench {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .activity-bar {
+      width: 48px;
+      background: var(--bg-activity);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 12px;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 18px;
+      user-select: none;
+    }
+
+    .activity-bar .active {
+      color: #fff;
+      border-left: 2px solid #fff;
+      width: 100%;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .tabs {
+      height: 36px;
+      background: var(--bg-tab-inactive);
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      background: var(--bg-tab-active);
+      border-right: 1px solid var(--border);
+      border-top: 1px solid var(--accent);
+      color: #fff;
+    }
+
+    .breadcrumb {
+      height: 24px;
+      background: var(--bg-editor);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid #262626;
+    }
+
+    .editor {
+      flex: 0 0 32%;
+      background: var(--bg-editor);
+      padding: 12px 0;
+      font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-y: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 0 16px;
+    }
+
+    .line-num {
+      width: 38px;
+      color: var(--muted);
+      text-align: right;
+      padding-right: 16px;
+      user-select: none;
+    }
+
+    .kw { color: var(--blue); }
+    .fn { color: var(--yellow); }
+    .str { color: var(--orange); }
+    .ctrl { color: var(--purple); }
+    .num { color: var(--num); }
+
+    .panel {
+      flex: 1;
+      background: var(--bg-terminal);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-tabs {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 18px;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      border-bottom: 1px solid #242424;
+      user-select: none;
+    }
+
+    .panel-tabs span.active {
+      color: #fff;
+      border-bottom: 1px solid var(--accent);
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .timer-badge {
+      margin-left: auto;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .terminal-body {
+      flex: 1;
+      padding: 16px 22px;
+      font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+      font-size: 18px;
+      line-height: 1.85;
+      color: #e6edf3;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Lyric line effects */
+    .lyric-line {
+      display: block;
+      margin-bottom: 4px;
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .lyric-line.dimmed {
+      opacity: 0.52;
+    }
+
+    .fx-neon {
+      color: #fff;
+      text-shadow:
+        0 0 6px #00f0ff,
+        0 0 16px #00f0ff,
+        0 0 32px #ff2a85;
+      animation: neonPulse 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes neonPulse {
+      from {
+        text-shadow: 0 0 6px #00f0ff, 0 0 14px #00f0ff;
+      }
+      to {
+        text-shadow: 0 0 10px #ff2a85, 0 0 26px #ff2a85, 0 0 36px #00f0ff;
+      }
+    }
+
+    .fx-glitch {
+      position: relative;
+      color: #f8fafc;
+      text-shadow: -2px 0 #ff2a55, 2px 0 #00e5ff;
+      animation: glitchSkew 0.35s steps(2, end) infinite;
+    }
+
+    @keyframes glitchSkew {
+      0% { transform: translate(0, 0) skewX(0deg); }
+      25% { transform: translate(-2px, 1px) skewX(-6deg); }
+      50% { transform: translate(2px, -1px) skewX(6deg); }
+      75% { transform: translate(-1px, -1px) skewX(-3deg); }
+      100% { transform: translate(0, 0) skewX(0deg); }
+    }
+
+    .fx-wave {
+      background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15, #38bdf8);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientFlow 2.6s linear infinite, floatBounce 1.2s ease-in-out infinite;
+    }
+
+    @keyframes gradientFlow {
+      to { background-position: 250% center; }
+    }
+
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .fx-shake {
+      color: #fde047;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+      animation: hardShake 0.18s linear infinite;
+    }
+
+    @keyframes hardShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      75% { transform: translate(1px, 2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.05em;
+      background: #e6edf3;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blink 0.8s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .statusbar {
+      height: 22px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 16px;
+      user-select: none;
+    }
+
+    .statusbar .right {
+      margin-left: auto;
+      display: flex;
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="titlebar">
+    <div class="menu-items">
+      <span>File</span>
+      <span>Edit</span>
+      <span>Selection</span>
+      <span>View</span>
+      <span>Go</span>
+      <span>Run</span>
+      <span>...</span>
+    </div>
+    <div class="title-actions">
+      <select id="fxMode" class="fx-select" title="Chọn hiệu ứng chữ">
+        <option value="auto" selected>FX: Auto Mix</option>
+        <option value="neon">FX: Neon Glow</option>
+        <option value="glitch">FX: Glitch RGB</option>
+        <option value="wave">FX: Wave Gradient</option>
+        <option value="shake">FX: Shake</option>
+      </select>
+      <label class="btn-file">
+        Chọn MP3
+        <input id="audioFile" type="file" accept="audio/*" />
+      </label>
+      <button id="playBtn" class="btn-run" type="button">▶ Run</button>
+      <button id="resetBtn" class="btn-file" type="button">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="workbench">
+    <div class="activity-bar">
+      <div class="active">❐</div>
+      <div>⌕</div>
+      <div>⌥</div>
+      <div>▷</div>
+      <div>⊞</div>
+    </div>
+
+    <div class="main-area">
+      <div class="tabs">
+        <div class="tab">
+          <span style="color:#519aba;">py</span>
+          <span>supercar_fx.py</span>
+          <span style="color:var(--muted); margin-left:4px;">×</span>
+        </div>
+      </div>
+
+      <div class="breadcrumb">
+        supercar_fx.py &gt; def show_lyrics_fx():
+      </div>
+
+      <div class="editor">
+        <div class="code-line"><span class="line-num">96</span><span><span class="kw">def</span> <span class="fn">show_lyrics_fx</span>(fx=<span class="str">"auto"</span>):</span></div>
+        <div class="code-line"><span class="line-num">97</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">type_with_effect</span>(lyrics_list, fx)</span></div>
+        <div class="code-line"><span class="line-num">105</span><span><span class="ctrl">if</span> __name__ == <span class="str">"__main__"</span>:</span></div>
+        <div class="code-line"><span class="line-num">106</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">show_lyrics_fx</span>(<span class="str">"auto"</span>)</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-tabs">
+          <span>PROBLEMS</span>
+          <span>OUTPUT</span>
+          <span>DEBUG CONSOLE</span>
+          <span class="active">TERMINAL</span>
+          <span>PORTS</span>
+          <div id="status" class="timer-badge">0.0s • FX Ready</div>
+        </div>
+        <div id="terminal" class="terminal-body"><span id="cursor" class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span>main*</span>
+    <span>Python 3.12 + TextFX</span>
+    <div class="right">
+      <span>Ln 106, Col 24</span>
+      <span>Spaces: 4</span>
+      <span>UTF-8</span>
+    </div>
+  </div>
+
+  <audio id="audio" preload="auto"></audio>
+
+  <script>
+    const lyricsList = [
+      { time: 0.2, text: "Áo da kính đen khiến em mê tít", speed: 42, fx: "neon" },
+      { time: 3.3, text: "Vít ga lắc vai là theo nhịp beat", speed: 42, fx: "wave" },
+      { time: 6.4, text: "Tiếng bass xé toang bóng đêm, it's lit", speed: 40, fx: "glitch" },
+      { time: 9.8, text: "(Pull up...)", speed: 45, fx: "shake" },
+      { time: 11.8, text: "Turn up the sound right now so we 'bout to do too much", speed: 34, fx: "neon" },
+      { time: 15.2, text: "Until the clock is out and no one is stopping now", speed: 34, fx: "wave" },
+      { time: 18.6, text: "Now we 'bout to party hard, so where're all my ladies at?", speed: 34, fx: "glitch" },
+      { time: 21.8, text: "Drinks on the table, hands up, we own the night", speed: 34, fx: "neon" },
+      { time: 24.4, text: "We feeling alive (Drrrah)", speed: 36, fx: "shake" },
+      { time: 26.2, text: "No rules, just you and I", speed: 36, fx: "wave" },
+      { time: 28.2, text: "Dance like we'll never die", speed: 36, fx: "neon" },
+      { time: 30.2, text: "Oh, turn it louder now", speed: 36, fx: "glitch" },
+      { time: 32.0, text: "When that bass drop, we'll shake the ground", speed: 35, fx: "shake" },
+      { time: 34.4, text: "We are meant to party hard, back up your waist and whine", speed: 35, fx: "wave" },
+      { time: 37.4, text: "Pick up the pace and move it like a superstar", speed: 35, fx: "neon" }
+    ];
+
+    const audio = document.getElementById("audio");
+    const fxMode = document.getElementById("fxMode");
+    const playBtn = document.getElementById("playBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const audioFile = document.getElementById("audioFile");
+    const terminal = document.getElementById("terminal");
+    const cursor = document.getElementById("cursor");
+    const statusEl = document.getElementById("status");
+
+    let useCustomAudio = false;
+    let isPlaying = false;
+    let startPerfTime = 0;
+    let pausedElapsed = 0;
+    let timers = [];
+    let rafId = null;
+    let startedLines = new Set();
+
+    function getFxClass(defaultFx) {
+      const mode = fxMode.value;
+      const chosen = mode === "auto" ? defaultFx : mode;
+      return `fx-${chosen}`;
+    }
+
+    function applyFxToAllLines() {
+      const lines = terminal.querySelectorAll(".lyric-line");
+      lines.forEach((el) => {
+        const defaultFx = el.dataset.fx || "neon";
+        el.classList.remove("fx-neon", "fx-glitch", "fx-wave", "fx-shake");
+        el.classList.add(getFxClass(defaultFx));
+      });
+    }
+
+    function getCurrentTime() {
+      if (useCustomAudio) return audio.currentTime;
+      return isPlaying ? pausedElapsed + (performance.now() - startPerfTime) / 1000 : pausedElapsed;
+    }
+
+    function clearTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function resetView() {
+      clearTimers();
+      isPlaying = false;
+      pausedElapsed = 0;
+      startedLines.clear();
+      audio.pause();
+      audio.currentTime = 0;
+      terminal.innerHTML = "";
+      terminal.appendChild(cursor);
+      statusEl.textContent = "0.0s • FX Ready";
+      playBtn.textContent = "▶ Run";
+    }
+
+    function typeLine(item) {
+      terminal.querySelectorAll(".lyric-line").forEach((el) => el.classList.add("dimmed"));
+
+      const lineEl = document.createElement("div");
+      lineEl.className = `lyric-line ${getFxClass(item.fx)}`;
+      lineEl.dataset.fx = item.fx;
+      terminal.insertBefore(lineEl, cursor);
+
+      let i = 0;
+      function step() {
+        if (i < item.text.length) {
+          lineEl.textContent += item.text[i++];
+          terminal.scrollTop = terminal.scrollHeight;
+          timers.push(setTimeout(step, item.speed));
+        }
+      }
+      step();
+    }
+
+    function tick() {
+      const current = getCurrentTime();
+      statusEl.textContent = `${current.toFixed(1)}s • ${fxMode.value.toUpperCase()}`;
+
+      lyricsList.forEach((item, idx) => {
+        if (!startedLines.has(idx) && current >= item.time) {
+          startedLines.add(idx);
+          typeLine(item);
+        }
+      });
+
+      if (isPlaying) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    fxMode.addEventListener("change", applyFxToAllLines);
+
+    playBtn.addEventListener("click", async () => {
+      if (!isPlaying) {
+        isPlaying = true;
+        playBtn.textContent = "⏸ Pause";
+        if (useCustomAudio) {
+          try {
+            await audio.play();
+          } catch {
+            statusEl.textContent = "Chạy chữ không MP3";
+          }
+        } else {
+          startPerfTime = performance.now();
+        }
+        tick();
+      } else {
+        isPlaying = false;
+        playBtn.textContent = "▶ Run";
+        if (useCustomAudio) {
+          audio.pause();
+        } else {
+          pausedElapsed = getCurrentTime();
+        }
+        clearTimers();
+      }
+    });
+
+    resetBtn.addEventListener("click", resetView);
+
+    audioFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      resetView();
+      useCustomAudio = true;
+      audio.src = URL.createObjectURL(file);
+      statusEl.textContent = `Ready: ${file.name}`;
+    });
+
+    audio.addEventListener("ended", () => {
+      clearTimers();
+      isPlaying = false;
+      playBtn.textContent = "▶ Run";
+    });
+  </script>
+</body>
+</html>
