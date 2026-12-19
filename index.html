@@ -40,14 +40,15 @@
     }
 
     .titlebar {
-      height: 35px;
+      min-height: 35px;
       background: var(--bg-title);
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      padding: 0 12px;
+      padding: 6px 10px;
       font-size: 13px;
-      gap: 10px;
+      gap: 8px;
       user-select: none;
     }
 
@@ -55,6 +56,12 @@
       display: flex;
       gap: 10px;
       opacity: 0.85;
+    }
+
+    @media (max-width: 640px) {
+      .menu-items {
+        display: none;
+      }
     }
 
     .title-actions {
@@ -101,7 +108,7 @@
     }
 
     .btn-file input[type="number"] {
-      width: 58px;
+      width: 56px;
       background: #181818;
       color: #fff;
       border: 1px solid #444;
@@ -180,7 +187,7 @@
     }
 
     .editor {
-      flex: 0 0 32%;
+      flex: 0 0 30%;
       background: var(--bg-editor);
       padding: 12px 0;
       font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
@@ -228,6 +235,7 @@
       color: var(--muted);
       border-bottom: 1px solid #242424;
       user-select: none;
+      overflow-x: auto;
     }
 
     .panel-tabs span.active {
@@ -243,6 +251,7 @@
       font-family: ui-monospace, Consolas, monospace;
       font-size: 12px;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .terminal-body {
@@ -385,11 +394,11 @@
       </select>
       <label class="btn-file" title="Lệch toàn bộ lời (giây). Âm = chạy sớm hơn">
         Offset
-        <input id="offsetInput" type="number" step="0.1" value="-1.2" />
+        <input id="offsetInput" type="number" step="0.1" value="0" />
       </label>
       <label class="btn-file" title="Hệ số tốc độ gõ. Nhỏ hơn 1 = gõ nhanh hơn">
         Speed
-        <input id="speedScaleInput" type="number" step="0.1" min="0.2" max="2" value="0.65" />
+        <input id="speedScaleInput" type="number" step="0.1" min="0.2" max="2" value="1" />
       </label>
       <label class="btn-file">
         Chọn MP3
@@ -457,24 +466,24 @@
 
   <script>
     const lyricsList = [
-      { time: 0.2, text: "Áo da kính đen khiến em mê tít", speed: 42, fx: "neon" },
-      { time: 3.3, text: "Vít ga lắc vai là theo nhịp beat", speed: 42, fx: "wave" },
-      { time: 6.4, text: "Tiếng bass xé toang bóng đêm, it's lit", speed: 40, fx: "glitch" },
-      { time: 9.8, text: "(Tới đê...)", speed: 45, fx: "shake" },
-      { time: 11.8, text: "Turn up the sound right now so we'bout to do too much(to do too much)", speed: 34, fx: "neon" },
-      { time: 15.2, text: "Until the clock is out and no one is stopping now(look at me now)", speed: 34, fx: "wave" },
-      { time: 18.6, text: "Now we'bout to party hard, so where're all my ladies at?", speed: 34, fx: "glitch" },
-      { time: 21.8, text: "Drinks on the table, hands up", speed: 34, fx: "neon" },
-      { time: 24.4, text: "We own the night,we feeling alive (Drrrah)", speed: 36, fx: "shake" },
-      { time: 26.2, text: "No rules, just you and I", speed: 36, fx: "wave" },
-      { time: 28.2, text: "Dance like we'll never die", speed: 36, fx: "neon" },
-      { time: 30.2, text: "Oh, turn it louder now", speed: 36, fx: "glitch" },
-      { time: 32.0, text: "When that bass drop, we'll shake the ground", speed: 35, fx: "shake" },
-      { time: 34.4, text: "No rules,just you and I", speed: 35, fx: "wave" },
-      { time: 36.2, text: "We are meant to party hard", speed: 35, fx: "neon" },
-      { time: 38.0, text: "Now back up your waist and whine", speed: 35, fx: "glitch" },
-      { time: 39.8, text: "Gyal pick up the pace and...", speed: 35, fx: "wave" },
-      { time: 41.6, text: "Move it like a superstar", speed: 35, fx: "neon" }
+      { time: 0.2, text: "Áo da kính đen khiến em mê tít", speed: 38, fx: "neon" },
+      { time: 3.1, text: "Vít ga lắc vai là theo nhịp beat", speed: 38, fx: "wave" },
+      { time: 6.1, text: "Tiếng bass xé toang bóng đêm, it's lit", speed: 36, fx: "glitch" },
+      { time: 9.2, text: "(Tới đê...)", speed: 42, fx: "shake" },
+      { time: 11.2, text: "Turn up the sound right now so we 'bout to do too much (to do too much)", speed: 28, fx: "neon" },
+      { time: 14.6, text: "Until the clock is out and no one is stopping now (look at me now)", speed: 28, fx: "wave" },
+      { time: 17.8, text: "Now we 'bout to party hard, so where're all my ladies at?", speed: 28, fx: "glitch" },
+      { time: 20.8, text: "Drinks on the table, hands up", speed: 28, fx: "neon" },
+      { time: 23.0, text: "We own the night, we feeling alive (Drrrah)", speed: 30, fx: "shake" },
+      { time: 24.8, text: "No rules, just you and I", speed: 30, fx: "wave" },
+      { time: 26.6, text: "Dance like we'll never die", speed: 30, fx: "neon" },
+      { time: 28.4, text: "Oh, turn it louder now", speed: 30, fx: "glitch" },
+      { time: 30.2, text: "When that bass drop, we'll shake the ground", speed: 28, fx: "shake" },
+      { time: 32.4, text: "No rules, just you and I", speed: 28, fx: "wave" },
+      { time: 34.2, text: "We are meant to party hard", speed: 28, fx: "neon" },
+      { time: 36.0, text: "Now back up your waist and whine", speed: 28, fx: "glitch" },
+      { time: 37.8, text: "Gyal, pick up the pace and...", speed: 28, fx: "wave" },
+      { time: 39.6, text: "Move it like a superstar", speed: 28, fx: "neon" }
     ];
 
     const audio = document.getElementById("audio");
